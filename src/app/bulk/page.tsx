@@ -975,7 +975,7 @@ export default function BulkOrderPage() {
     };
 
     const openWhatsApp = (source: string, grade?: string, customMessage?: string) => {
-        const phoneNumber = '917847996343';
+        const phoneNumber = '919113684496';
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
         const message = `*Source:* ${baseUrl}/bulk [${source}]\n\n${customMessage || `Hello 👋\n\nI’m interested in learning more about your bulk pricing options${grade ? ` for ${grade}` : ''}. Could you please share details regarding pricing tiers, minimum order quantities, and any available discounts?`}`;
         const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;

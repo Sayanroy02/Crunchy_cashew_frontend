@@ -327,12 +327,12 @@ function ContactContent() {
                                 external
                             />
                             <InfoRow icon={<IconPhone />} title="Call Us"
-                                lines={['+91 7847996343', 'Mon – Sat', '8am – 6pm IST']}
-                                href="tel:+917847996343"
+                                lines={['+91 9113684496', 'Mon – Sat', '8am – 6pm IST']}
+                                href="tel:+919113684496"
                             />
                             <InfoRow icon={<IconEmail />} title="Email"
-                                lines={['crunchycashews18@gmail.com']}
-                                href="mailto:crunchycashews18@gmail.com"
+                                lines={['niteshjindal2395@gmail.com']}
+                                href="mailto:niteshjindal2395@gmail.com"
                             />
                         </div>
 
@@ -344,7 +344,7 @@ function ContactContent() {
                                 {[
                                     { icon: 'fa-instagram', href: 'https://www.instagram.com/crunchycashews?igsh=MTdkdGRzY212eTE3MQ%3D%3D' },
                                     { icon: 'fa-facebook-f', href: 'https://www.facebook.com/people/Crunchy-Cashews/61590609004737/' },
-                                    { icon: 'fa-whatsapp', href: 'https://wa.me/917847996343' },
+                                    { icon: 'fa-whatsapp', href: 'https://wa.me/919113684496' },
                                     { icon: 'fa-youtube', href: 'https://www.youtube.com/@crunchycashews2402' },
                                 ].map(social => (
                                     <a key={social.icon} href={social.href} target="_blank" rel="noopener noreferrer"
