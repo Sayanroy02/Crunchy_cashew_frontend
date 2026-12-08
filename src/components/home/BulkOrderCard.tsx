@@ -90,8 +90,8 @@ function GradeRequirementsInput({ value, onChange }: { value: string; onChange: 
         const handler = (e: MouseEvent) => {
             if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setFocused(false);
         };
-        document.addEventListener('mousedown', handler);
-        return () => document.removeEventListener('mousedown', handler);
+        document.addEventListener('click', handler);
+        return () => document.removeEventListener('click', handler);
     }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -146,6 +146,7 @@ function GradeRequirementsInput({ value, onChange }: { value: string; onChange: 
 export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
     const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '', volume: '', requirements: '' });
     const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+    const [lastWhatsappUrl, setLastWhatsappUrl] = useState('');
 
     // Freeze body scroll — works correctly because this renders directly on <body> via Portal
     useEffect(() => {
@@ -163,40 +164,45 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
     const setField = (k: string) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
         setFormData(p => ({ ...p, [k]: e.target.value }));
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        setStatus('loading');
+        e.stopPropagation();
         const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
         const whatsappMessage = `*Source:* ${baseUrl}/ [Home Page - Place a Bulk Inquiry]\n\nHello, I would like to place a bulk inquiry:\n• *Name:* ${formData.name}\n• *Email:* ${formData.email}\n• *Phone:* ${formData.phone}${formData.company ? `\n• *Company:* ${formData.company}` : ''}\n• *Monthly Volume:* ${formData.volume} kg${formData.requirements ? `\n• *Grades / Requirements:* ${formData.requirements}` : ''}`;
         const whatsappUrl = `https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`;
-        const waWindow = window.open('', '_blank');
 
-        try {
-            const res = await fetch(API.CONTACT_BULK, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    ...formData,
-                    message: `BULK ORDER INQUIRY\nCompany: ${formData.company}\nExpected Volume: ${formData.volume}\nRequirements: ${formData.requirements}`,
-                }),
-            });
-            if (res.ok) {
-                if (waWindow) {
-                    waWindow.location.href = whatsappUrl;
-                } else {
-                    window.location.href = whatsappUrl;
-                }
-                setStatus('success');
-                setFormData({ name: '', email: '', phone: '', company: '', volume: '', requirements: '' });
-                setTimeout(() => setStatus('idle'), 4000);
-            } else {
-                waWindow?.close();
-                setStatus('error');
-            }
-        } catch {
-            waWindow?.close();
-            setStatus('error');
+        // Disabled admin panel API submission; send directly via WhatsApp
+        // try {
+        //     const res = await fetch(API.CONTACT_BULK, {
+        //         method: 'POST',
+        //         headers: { 'Content-Type': 'application/json' },
+        //         body: JSON.stringify({
+        //             ...formData,
+        //             message: `BULK ORDER INQUIRY\nCompany: ${formData.company}\nExpected Volume: ${formData.volume}\nRequirements: ${formData.requirements}`,
+        //         }),
+        //     });
+        //     if (!res.ok) {
+        //         setStatus('error');
+        //         return;
+        //     }
+        // } catch {
+        //     setStatus('error');
+        //     return;
+        // }
+
+        setLastWhatsappUrl(whatsappUrl);
+        const win = window.open(whatsappUrl, '_blank');
+        if (!win) {
+            const link = document.createElement('a');
+            link.href = whatsappUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
+        setStatus('success');
+        setFormData({ name: '', email: '', phone: '', company: '', volume: '', requirements: '' });
     };
 
     const inputCls = "w-full bg-white border border-amber-200/80 rounded-xl px-4 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:border-transparent transition-all shadow-sm";
@@ -207,7 +213,7 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
             <div
                 className="fixed inset-0 flex items-center justify-center px-4 py-6"
                 style={{ zIndex: 99999, backgroundColor: 'rgba(10,82,70,0.45)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)' }}
-                onClick={onClose}
+                onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}
             >
                 <motion.div
                     initial={{ opacity: 0, scale: 0.92, y: 24 }}
@@ -279,7 +285,19 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
                                 <p className="text-black/50 text-sm max-w-xs mx-auto leading-relaxed">
                                     We've received your request. Our team will reach out shortly.
                                 </p>
-                                <button onClick={() => setStatus('idle')} className="mt-5 text-xs font-bold underline underline-offset-2" style={{ color: COLORS.green }}>
+                                {lastWhatsappUrl && (
+                                    <a
+                                        href={lastWhatsappUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-5 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-sm font-bold text-white shadow-lg transition-all hover:scale-[1.02]"
+                                        style={{ backgroundColor: '#25D366' }}
+                                    >
+                                        <i className="fa-brands fa-whatsapp text-base" />
+                                        Open WhatsApp Chat →
+                                    </a>
+                                )}
+                                <button onClick={() => setStatus('idle')} className="mt-4 block mx-auto text-xs font-bold underline underline-offset-2" style={{ color: COLORS.green }}>
                                     Submit another request →
                                 </button>
                             </motion.div>

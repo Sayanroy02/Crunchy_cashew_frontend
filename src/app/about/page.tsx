@@ -247,37 +247,42 @@ export default function AboutPage() {
     setZoomScale(1);
   }, [activeIdx]);
 
-  const handleVisitSubmit = async (e: React.FormEvent) => {
+  const handleVisitSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitStatus('loading');
+    e.stopPropagation();
     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
     const whatsappMessage = `*Source:* ${baseUrl}/about [Factory Visit Request]\n\nHello, I would like to request a factory visit:\n• *Name:* ${visitForm.name}\n• *Email:* ${visitForm.email}${visitForm.company ? `\n• *Company:* ${visitForm.company}` : ''}\n• *Requested Date:* ${visitForm.date}`;
     const whatsappUrl = `https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`;
-    const waWindow = window.open('', '_blank');
 
-    try {
-      const res = await fetch(API.CONTACT_VISIT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(visitForm),
-      });
-      if (res.ok) {
-        if (waWindow) {
-          waWindow.location.href = whatsappUrl;
-        } else {
-          window.location.href = whatsappUrl;
-        }
-        setSubmitStatus('success');
-        setVisitForm({ name: '', email: '', date: '', company: '' });
-        setTimeout(() => setSubmitStatus('idle'), 5000);
-      } else {
-        waWindow?.close();
-        setSubmitStatus('error');
-      }
-    } catch {
-      waWindow?.close();
-      setSubmitStatus('error');
+    // Disabled admin panel API submission; send directly via WhatsApp
+    // try {
+    //   const res = await fetch(API.CONTACT_VISIT, {
+    //     method: 'POST',
+    //     headers: { 'Content-Type': 'application/json' },
+    //     body: JSON.stringify(visitForm),
+    //   });
+    //   if (!res.ok) {
+    //     setSubmitStatus('error');
+    //     return;
+    //   }
+    // } catch {
+    //   setSubmitStatus('error');
+    //   return;
+    // }
+
+    const win = window.open(whatsappUrl, '_blank');
+    if (!win) {
+      const link = document.createElement('a');
+      link.href = whatsappUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
     }
+    setSubmitStatus('success');
+    setVisitForm({ name: '', email: '', date: '', company: '' });
+    setTimeout(() => setSubmitStatus('idle'), 5000);
   };
 
   const handleWhatsAppClick = (e: React.MouseEvent) => {
