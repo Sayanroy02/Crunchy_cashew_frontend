@@ -176,6 +176,9 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
                 }),
             });
             if (res.ok) {
+                const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+                const whatsappMessage = `*Source:* ${baseUrl}/ [Home Page - Place a Bulk Inquiry]\n\nHello, I would like to place a bulk inquiry:\n• *Name:* ${formData.name}\n• *Email:* ${formData.email}\n• *Phone:* ${formData.phone}${formData.company ? `\n• *Company:* ${formData.company}` : ''}\n• *Monthly Volume:* ${formData.volume} kg${formData.requirements ? `\n• *Grades / Requirements:* ${formData.requirements}` : ''}`;
+                window.open(`https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
                 setStatus('success');
                 setFormData({ name: '', email: '', phone: '', company: '', volume: '', requirements: '' });
                 setTimeout(() => setStatus('idle'), 4000);

@@ -671,7 +671,7 @@ function OurGradesSection({
 
 // ─── Why Partner With Us ──────────────────────────────────────────────────────
 function WhyPartnerWithUsSection({ openWhatsApp }: { openWhatsApp: (source: string, grade?: string, customMessage?: string) => void }) {
-    const [expandedIdx, setExpandedIdx] = useState<number | null>(0);
+    const [expandedIdx, setExpandedIdx] = useState<number | null>(null);
 
     const pillars = [
         {

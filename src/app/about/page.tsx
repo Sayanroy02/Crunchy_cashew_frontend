@@ -257,6 +257,9 @@ export default function AboutPage() {
         body: JSON.stringify(visitForm),
       });
       if (res.ok) {
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+        const whatsappMessage = `*Source:* ${baseUrl}/about [Factory Visit Request]\n\nHello, I would like to request a factory visit:\n• *Name:* ${visitForm.name}\n• *Email:* ${visitForm.email}${visitForm.company ? `\n• *Company:* ${visitForm.company}` : ''}\n• *Requested Date:* ${visitForm.date}`;
+        window.open(`https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
         setSubmitStatus('success');
         setVisitForm({ name: '', email: '', date: '', company: '' });
         setTimeout(() => setSubmitStatus('idle'), 5000);

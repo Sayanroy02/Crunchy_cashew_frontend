@@ -331,8 +331,8 @@ function ContactContent() {
                                 href="tel:+919113684496"
                             />
                             <InfoRow icon={<IconEmail />} title="Email"
-                                lines={['niteshjindal2395@gmail.com']}
-                                href="mailto:niteshjindal2395@gmail.com"
+                                lines={['crunchycashews18@gmail.com']}
+                                href="mailto:crunchycashews18@gmail.com"
                             />
                         </div>
 
