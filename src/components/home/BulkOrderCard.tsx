@@ -166,6 +166,11 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setStatus('loading');
+        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+        const whatsappMessage = `*Source:* ${baseUrl}/ [Home Page - Place a Bulk Inquiry]\n\nHello, I would like to place a bulk inquiry:\n• *Name:* ${formData.name}\n• *Email:* ${formData.email}\n• *Phone:* ${formData.phone}${formData.company ? `\n• *Company:* ${formData.company}` : ''}\n• *Monthly Volume:* ${formData.volume} kg${formData.requirements ? `\n• *Grades / Requirements:* ${formData.requirements}` : ''}`;
+        const whatsappUrl = `https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`;
+        const waWindow = window.open('', '_blank');
+
         try {
             const res = await fetch(API.CONTACT_BULK, {
                 method: 'POST',
@@ -176,14 +181,22 @@ export function BulkInquiryPopup({ onClose }: { onClose: () => void }) {
                 }),
             });
             if (res.ok) {
-                const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-                const whatsappMessage = `*Source:* ${baseUrl}/ [Home Page - Place a Bulk Inquiry]\n\nHello, I would like to place a bulk inquiry:\n• *Name:* ${formData.name}\n• *Email:* ${formData.email}\n• *Phone:* ${formData.phone}${formData.company ? `\n• *Company:* ${formData.company}` : ''}\n• *Monthly Volume:* ${formData.volume} kg${formData.requirements ? `\n• *Grades / Requirements:* ${formData.requirements}` : ''}`;
-                window.open(`https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
+                if (waWindow) {
+                    waWindow.location.href = whatsappUrl;
+                } else {
+                    window.location.href = whatsappUrl;
+                }
                 setStatus('success');
                 setFormData({ name: '', email: '', phone: '', company: '', volume: '', requirements: '' });
                 setTimeout(() => setStatus('idle'), 4000);
-            } else { setStatus('error'); }
-        } catch { setStatus('error'); }
+            } else {
+                waWindow?.close();
+                setStatus('error');
+            }
+        } catch {
+            waWindow?.close();
+            setStatus('error');
+        }
     };
 
     const inputCls = "w-full bg-white border border-amber-200/80 rounded-xl px-4 py-3 text-sm text-black focus:outline-none focus:ring-2 focus:border-transparent transition-all shadow-sm";

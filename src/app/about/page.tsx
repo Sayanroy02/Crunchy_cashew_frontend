@@ -250,6 +250,11 @@ export default function AboutPage() {
   const handleVisitSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitStatus('loading');
+    const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+    const whatsappMessage = `*Source:* ${baseUrl}/about [Factory Visit Request]\n\nHello, I would like to request a factory visit:\n• *Name:* ${visitForm.name}\n• *Email:* ${visitForm.email}${visitForm.company ? `\n• *Company:* ${visitForm.company}` : ''}\n• *Requested Date:* ${visitForm.date}`;
+    const whatsappUrl = `https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`;
+    const waWindow = window.open('', '_blank');
+
     try {
       const res = await fetch(API.CONTACT_VISIT, {
         method: 'POST',
@@ -257,14 +262,22 @@ export default function AboutPage() {
         body: JSON.stringify(visitForm),
       });
       if (res.ok) {
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-        const whatsappMessage = `*Source:* ${baseUrl}/about [Factory Visit Request]\n\nHello, I would like to request a factory visit:\n• *Name:* ${visitForm.name}\n• *Email:* ${visitForm.email}${visitForm.company ? `\n• *Company:* ${visitForm.company}` : ''}\n• *Requested Date:* ${visitForm.date}`;
-        window.open(`https://wa.me/919113684496?text=${encodeURIComponent(whatsappMessage)}`, '_blank');
+        if (waWindow) {
+          waWindow.location.href = whatsappUrl;
+        } else {
+          window.location.href = whatsappUrl;
+        }
         setSubmitStatus('success');
         setVisitForm({ name: '', email: '', date: '', company: '' });
         setTimeout(() => setSubmitStatus('idle'), 5000);
-      } else { setSubmitStatus('error'); }
-    } catch { setSubmitStatus('error'); }
+      } else {
+        waWindow?.close();
+        setSubmitStatus('error');
+      }
+    } catch {
+      waWindow?.close();
+      setSubmitStatus('error');
+    }
   };
 
   const handleWhatsAppClick = (e: React.MouseEvent) => {
